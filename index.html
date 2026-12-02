@@ -1364,6 +1364,13 @@
             </div>
 
             <section id="privatePanel" class="private-panel" role="tabpanel" aria-labelledby="tabPrivate" hidden>
+                <div id="vaultAccessView" class="vault-lock" hidden>
+                    <p class="vault-lock-desc">当前站点已为私有令牌接口启用 Cloudflare Access 保护，请先完成身份认证，认证后将自动返回此页面。</p>
+                    <div>
+                        <button id="vaultAccessBtn" class="primary-btn" type="button" style="width: 100%; padding: 0.72rem 1rem;">前往 Cloudflare Access 认证</button>
+                    </div>
+                </div>
+
                 <div id="vaultLockView" class="vault-lock">
                     <p class="vault-lock-desc">输入访问密码以解锁云端私有 2FA 令牌。密钥仅存于服务端机密环境，浏览器仅接收实时验证码。</p>
                     <div class="vault-lock-form">
@@ -1878,6 +1885,8 @@
         const tabPrivate = document.querySelector('#tabPrivate');
         const manualPanel = document.querySelector('#manualPanel');
         const privatePanel = document.querySelector('#privatePanel');
+        const vaultAccessView = document.querySelector('#vaultAccessView');
+        const vaultAccessBtn = document.querySelector('#vaultAccessBtn');
         const vaultLockView = document.querySelector('#vaultLockView');
         const vaultListView = document.querySelector('#vaultListView');
         const vaultPassword = document.querySelector('#vaultPassword');
@@ -1903,12 +1912,28 @@
             }
         }
 
+        function isAccessRedirect(res) {
+            return res.type === 'opaqueredirect' || (res.status >= 300 && res.status < 400);
+        }
+
+        function setVaultAccessRequiredState() {
+            stopVaultTicker();
+            vaultUnlocked = false;
+            vaultLastSecond = null;
+            tokenList.replaceChildren();
+            vaultListView.hidden = true;
+            vaultLockView.hidden = true;
+            vaultAccessView.hidden = false;
+            setStatus('请先通过 Cloudflare Access 身份验证。', 'info', 3500);
+        }
+
         function setVaultLockedState(message = '') {
             stopVaultTicker();
             vaultUnlocked = false;
             vaultLastSecond = null;
             tokenList.replaceChildren();
             vaultListView.hidden = true;
+            vaultAccessView.hidden = true;
             vaultLockView.hidden = false;
             vaultPassword.value = '';
             if (message) {
@@ -2035,7 +2060,12 @@
                     method: 'GET',
                     credentials: 'same-origin',
                     cache: 'no-store',
+                    redirect: 'manual',
                 });
+                if (isAccessRedirect(res)) {
+                    setVaultAccessRequiredState();
+                    return;
+                }
                 if (res.status === 401) {
                     setVaultLockedState(silent ? '' : '请先输入密码解锁。');
                     return;
@@ -2048,6 +2078,7 @@
 
                 const items = Array.isArray(data.items) ? data.items : [];
                 vaultUnlocked = true;
+                vaultAccessView.hidden = true;
                 vaultLockView.hidden = true;
                 vaultListView.hidden = false;
                 renderVaultItems(items);
@@ -2085,9 +2116,14 @@
                 const res = await fetch('/api/login', {
                     method: 'POST',
                     credentials: 'same-origin',
+                    redirect: 'manual',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ password: pwd }),
                 });
+                if (isAccessRedirect(res)) {
+                    setVaultAccessRequiredState();
+                    return;
+                }
                 const data = await res.json().catch(() => ({}));
                 if (!res.ok) {
                     setStatus(data.error || '解锁失败，请重试。', 'error');
@@ -2119,7 +2155,7 @@
                     void loadVaultCodes(true);
                 } else {
                     void loadVaultCodes(true).then(() => {
-                        if (!vaultUnlocked && !privatePanel.hidden) {
+                        if (!vaultUnlocked && !privatePanel.hidden && !vaultLockView.hidden) {
                             vaultPassword.focus();
                         }
                     });
@@ -2135,6 +2171,9 @@
 
         tabManual.addEventListener('click', () => switchMode('manual'));
         tabPrivate.addEventListener('click', () => switchMode('private'));
+        vaultAccessBtn.addEventListener('click', () => {
+            location.href = '/api/auth';
+        });
         vaultUnlockBtn.addEventListener('click', () => void unlockVault());
         vaultPassword.addEventListener('keydown', (event) => {
             if (event.key === 'Enter') {
@@ -2148,20 +2187,27 @@
         });
         vaultLogoutBtn.addEventListener('click', async () => {
             try {
-                await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
+                await fetch('/api/logout', { method: 'POST', credentials: 'same-origin', redirect: 'manual' });
             } catch {
                 // 即使网络异常也立即清理本地状态
             }
             setVaultLockedState('已锁定私有令牌。');
         });
 
-        const fragment = new URLSearchParams(location.hash.slice(1));
-        const prefill = fragment.get('secret') ?? fragment.get('otpauth');
-        if (prefill !== null) {
+        const rawHash = location.hash;
+        if (rawHash === '#vault') {
             history.replaceState(null, '', location.pathname + location.search);
-            input.value = prefill;
+            update();
+            switchMode('private');
+        } else {
+            const fragment = new URLSearchParams(rawHash.slice(1));
+            const prefill = fragment.get('secret') ?? fragment.get('otpauth');
+            if (prefill !== null) {
+                history.replaceState(null, '', location.pathname + location.search);
+                input.value = prefill;
+            }
+            update();
         }
-        update();
     </script>
 </body>
 </html>

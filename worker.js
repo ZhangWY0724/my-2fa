@@ -331,6 +331,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === '/api/auth' && request.method === 'GET') {
+      return Response.redirect(new URL('/#vault', url).toString(), 302);
+    }
     if (url.pathname === '/api/login' && request.method === 'POST') {
       return handleLogin(request, env, url);
     }
