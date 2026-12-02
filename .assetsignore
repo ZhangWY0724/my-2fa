@@ -9,4 +9,5 @@ wrangler.toml
 .vs
 .git
 README.md
+LICENSE
 node_modules

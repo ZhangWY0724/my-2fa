@@ -143,7 +143,7 @@
         .topbar {
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: flex-end;
             padding: 0 0.25rem;
         }
 
@@ -1189,14 +1189,7 @@
 </head>
 <body>
     <div class="shell">
-        <nav class="topbar" aria-label="页面导航与设置">
-            <a class="back-link" href="https://io70.com">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M19 12H5"></path>
-                    <path d="m12 19-7-7 7-7"></path>
-                </svg>
-                <span>返回主页</span>
-            </a>
+        <nav class="topbar" aria-label="外观设置">
             <button id="themeToggle" class="icon-btn" type="button" title="切换深色/浅色外观" aria-label="切换深色外观">
                 <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="4"></circle>
