@@ -305,13 +305,10 @@ async function handleCodes(request, env) {
 
       try {
         const secretBytes = decodeBase32(entry?.secret);
-        const [code, nextCode] = await Promise.all([
-          generateTotp(secretBytes, step, digits, hash),
-          generateTotp(secretBytes, step + 1, digits, hash),
-        ]);
-        return { name, account, code, nextCode, digits, period, remainingMs };
+        const code = await generateTotp(secretBytes, step, digits, hash);
+        return { name, account, code, digits, period, remainingMs };
       } catch {
-        return { name, account, code: null, nextCode: null, digits, period, remainingMs, error: '密钥格式无效' };
+        return { name, account, code: null, digits, period, remainingMs, error: '密钥格式无效' };
       }
     })
   );

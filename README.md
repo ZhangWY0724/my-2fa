@@ -10,7 +10,7 @@
   - **手动解析**：纯浏览器本地 Web Crypto 运算，支持 Base32 密钥与 `otpauth://totp/...` 链接，关闭即焚无缓存。
   - **我的令牌**：服务端加密存储固定 2FA 密钥，输入密码解锁后集中查看所有验证码，支持单卡一键复制与自动倒计时刷新。
 - **安全架构**
-  - **密钥永不下发**：所有 Base32 密钥保存在 Cloudflare 加密机密（Secrets）中，Worker 仅在服务端实时计算并返回当前 6 位验证码与下一组预览。
+  - **密钥永不下发**：所有 Base32 密钥保存在 Cloudflare 加密机密（Secrets）中，Worker 仅在服务端实时计算并返回当前周期验证码。
   - **严格会话保护**：采用 SHA-256 常量时间密码校验、HMAC-SHA256 签名 `HttpOnly + Secure + SameSite=Strict` Cookie，默认 10 分钟自动过期。
   - **零外联与严格 CSP**：前端无第三方 CDN 依赖，禁止外域连接，响应头统一禁用缓存（`Cache-Control: no-store`）。
 - **域名无关**：开箱支持 `*.workers.dev`、独立子域名（如 `2fa.example.com`）或顶级域名（如 `example.com`）。

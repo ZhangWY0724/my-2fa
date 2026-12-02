@@ -1963,9 +1963,7 @@
 
                 const subEl = document.createElement('span');
                 subEl.className = 'token-sub';
-                const defaultSub = item.error
-                    ? item.error
-                    : (item.nextCode ? '下组 ' + formatVaultCode(item.nextCode, item.digits || 6) : '点击复制');
+                const defaultSub = item.error ? item.error : '点击复制';
                 subEl.textContent = defaultSub;
 
                 codeWrap.appendChild(codeEl);
