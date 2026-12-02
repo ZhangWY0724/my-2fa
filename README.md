@@ -55,6 +55,12 @@
 1. **配置 WAF 速率限制规则**：在域名 → **安全性 → WAF → 速率限制规则** 中新建规则，匹配 `URI 路径 等于 /api/login`，限制单 IP 每 10 秒超过 3~5 次请求即 **阻止（Block）**。
 2. **关闭 `workers.dev` 旁路**：在 Worker → **域** 中关闭生产与预览的 `*.workers.dev` 开关（或在自己 Fork 后的 `wrangler.jsonc` 中添加 `"workers_dev": false` 与 `"preview_urls": false`），确保所有流量必须经过自定义域名的 WAF 保护。
 
+## 社区支持
+
+[![LINUX DO](https://img.shields.io/badge/LINUX_DO-社区支持-1c1c1e?style=for-the-badge&logo=linux&logoColor=FCC624)](https://linux.do/)
+
+欢迎前往 [LINUX DO](https://linux.do/) 社区交流讨论与反馈建议。
+
 ## License
 
 [MIT](./LICENSE)
